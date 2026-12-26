@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kadikar Christmas</title>
+<meta name="claude:search" content="An animated, storybook-style Christmas page for a family. It opens with Santa riding a sleigh pulled by a golden doodle across a moonlit snowy sky, then moves inside to a decorated Christmas tree where each family member's wrapped present can be tapped to unwrap and reveal their gift. Hand-painted, cozy winter look like an animated film.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#122a47;--sky:#2c5a85;--snow:#eef4f8;--moon:#fff3d6;--red:#c8312f;--gold:#f2c14e;--warm:#ffcf6e;--ink:#fdf8ee;--wall:#7b3f2c;--wood:#4e301f}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ink);font:16px/1.55 "Zen Maru Gothic",system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:"Kaisei Decol",Georgia,serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.scene{position:fixed;inset:0;overflow:hidden;transition:opacity 1.2s ease}
+.scene.off{opacity:0;pointer-events:none}
+.bg{position:absolute;inset:0;width:100%;height:100%}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* intro */
+#flyer{position:absolute;left:0;top:14%;width:min(560px,70vw);transform:translateX(-110%);will-change:transform}
+#flyer.go{animation:fly 9s cubic-bezier(.35,.1,.45,1) forwards}
+@keyframes fly{
+  0%{transform:translate(-110%,40px) rotate(-4deg)}
+  35%{transform:translate(28vw,-10px) rotate(-2deg)}
+  55%{transform:translate(48vw,10px) rotate(1deg)}
+  100%{transform:translate(115vw,-80px) rotate(-6deg)}}
+#flyer svg{width:100%;height:auto;display:block;animation:bob 1.1s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 10px}}
+.leg{transform-box:fill-box;transform-origin:50% 0;animation:gallop .45s ease-in-out infinite alternate}
+.leg.b{animation-delay:-.22s}
+@keyframes gallop{from{rotate:28deg}to{rotate:-28deg}}
+.ear{transform-box:fill-box;transform-origin:50% 0;animation:flap .45s ease-in-out infinite alternate}
+@keyframes flap{from{rotate:-10deg}to{rotate:25deg}}
+.tail{transform-box:fill-box;transform-origin:100% 50%;animation:wag .3s ease-in-out infinite alternate}
+@keyframes wag{from{rotate:-15deg}to{rotate:15deg}}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--warm);pointer-events:none;animation:fade 1.6s linear forwards}
+@keyframes fade{to{opacity:0;transform:translateY(40px) scale(.2)}}
+.card{position:absolute;left:50%;bottom:9%;translate:-50% 0;width:min(620px,calc(100% - 32px));text-align:center;opacity:0;transition:opacity 1.4s ease,translate 1.4s ease;pointer-events:none;background:#10264399;border-radius:28px;padding:26px 22px 30px}
+.card.show{opacity:1;translate:-50% -10px;pointer-events:auto}
+.card h1{font-size:clamp(36px,6.5vw,60px);color:var(--ink);text-shadow:0 3px 0 #0d2036}
+.card p{font-size:clamp(16px,2.2vw,19px);margin:14px auto 24px;max-width:34em;color:#e4ecf3}
+.btn{background:var(--red);color:#fff;border:0;border-radius:999px;padding:14px 30px;min-height:48px;font-weight:700;font-size:17px;box-shadow:0 5px 0 #7d1b1a;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #7d1b1a}
+.ghost{position:absolute;top:14px;right:16px;background:#0b1d33aa;color:var(--ink);border:1px solid #ffffff44;border-radius:999px;padding:10px 18px;min-height:44px;font-size:15px}
+
+/* room */
+#room{background:#bdb4b4}
+.roomwrap{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr}
+header.top{padding:18px max(5vw,16px) 0;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;position:relative;z-index:3}
+header.top h2{font-size:clamp(30px,4.6vw,46px);color:#3a2314}
+header.top p{margin:0;font-size:16px;color:#4a2f20;font-weight:700}
+.stage{position:relative;z-index:2}
+#tree{position:absolute;left:50%;bottom:12%;translate:-50% 0;height:92%;width:auto;max-width:96%}
+.tw{animation:tw 2.4s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+#gifts{position:absolute;left:50%;bottom:5%;translate:-50% 0;width:min(1000px,calc(100% - 24px));display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:clamp(6px,1.6vw,18px)}
+.gift{--c:#c8312f;--r:#f2c14e;--w:clamp(82px,13vw,130px);--h:calc(var(--w)*.78);position:relative;width:var(--w);height:calc(var(--h) + 18px);background:none;border:0;padding:0;transition:transform .2s}
+.gift:hover{transform:translateY(-6px) rotate(-2deg)}
+.gift .box{position:absolute;left:4%;right:4%;bottom:0;height:var(--h);border-radius:4px;box-shadow:0 10px 0 -2px #0000004d}
+.gift .lid{position:absolute;left:0;right:0;bottom:calc(var(--h) - 4px);height:22px;border-radius:4px;box-shadow:0 3px 0 #0002;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.gift .box::before,.gift .lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:14%;translate:-50% 0;background:var(--r);z-index:1}
+.gift .bow{position:absolute;left:50%;bottom:calc(var(--h) + 14px);translate:-50% 0;width:46%;height:22px}
+.gift .bow::before,.gift .bow::after{content:"";position:absolute;top:0;width:50%;height:100%;border:6px solid var(--r);border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.gift .bow::before{left:0;rotate:-18deg}.gift .bow::after{right:0;rotate:18deg}
+.gift .tag{position:absolute;left:50%;bottom:calc(var(--h)*.28);translate:-50% 0;background:#fff8e7;color:#4a2a17;font:700 clamp(15px,1.9vw,20px)/1.1 Caveat,cursive;padding:4px 10px 3px;border-radius:4px;white-space:nowrap;box-shadow:0 2px 0 #0003;rotate:-4deg}
+.gift .box,.gift .lid{background-color:#fbf8f1;background-size:auto}
+.gift .box::after{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(90deg,#0000 65%,#0000002a 65%)}
+.trees .box,.trees .lid{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='46'%3E%3Cpath d='M11 4 L20 32 H2Z' fill='%234f9a6a' opacity='.85'/%3E%3Cpath d='M33 18 L42 44 H24Z' fill='%2389c49a' opacity='.85'/%3E%3C/svg%3E")}
+.merry .box,.merry .lid{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='30'%3E%3Ctext x='4' y='20' font-family='cursive' font-style='italic' font-size='15' fill='%23336b4a'%3Emerry christmas%3C/text%3E%3Cpath d='M118 13 c-3 -4 -8 0 -4 4 l4 4 4 -4 c4 -4 -1 -8 -4 -4z' fill='%23c8312f'/%3E%3C/svg%3E")}
+.stripes .box,.stripes .lid{background-image:repeating-linear-gradient(90deg,#2b6a4a 0 5px,#fbf8f1 5px 11px)}
+.gift.open .lid{transform:translate(30%,-26px) rotate(24deg)}
+.gift.open .bow{opacity:0}
+.gift.open .box{opacity:.7}
+.gift.open .tag::after{content:" ✓"}
+#done{position:absolute;left:50%;top:6px;translate:-50% 0;background:#fff8e7;color:#4a2a17;border-radius:14px;padding:10px 18px;font-weight:700;text-align:center;opacity:0;transition:opacity .8s;z-index:4;width:max-content;max-width:calc(100% - 32px)}
+#done.show{opacity:1}
+#done button{margin-left:10px;background:none;border:0;color:var(--red);text-decoration:underline;min-height:32px;font-weight:700}
+
+/* reveal */
+#reveal{position:fixed;inset:0;background:#08162acc;display:grid;place-items:center;padding:16px;z-index:20;opacity:0;pointer-events:none;transition:opacity .35s}
+#reveal.on{opacity:1;pointer-events:auto}
+.panel{position:relative;width:min(440px,100%);background:#fff8e7;color:#3a2314;border-radius:22px;padding:28px 24px 24px;text-align:center;box-shadow:0 20px 60px #0008}
+.big{position:relative;width:150px;height:130px;margin:0 auto 6px}
+.big .gift{--w:150px;position:absolute;inset:0;margin:auto}
+.big .gift:hover{transform:none}
+.shake{animation:shake .5s ease-in-out 2}
+@keyframes shake{25%{rotate:-6deg}75%{rotate:6deg}}
+.pop .lid{transform:translate(70px,-90px) rotate(60deg)!important;opacity:0;transition:transform .7s,opacity .7s .3s}
+.pop .bow{opacity:0;transition:opacity .2s}
+.who{opacity:0;transform:scale(.6);transition:opacity .5s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.who.show{opacity:1;transform:none}
+.face{width:132px;height:132px;border-radius:50%;overflow:hidden;margin:-92px auto 10px;border:6px solid var(--gold);background:#f6dcae;box-shadow:0 6px 0 #0002;position:relative;z-index:2}.face svg{display:block;width:100%;height:100%}
+.panel h3{font:700 30px/1.1 "Kaisei Decol",serif;margin:4px 0 2px}
+.panel .full{margin:0 0 14px;color:#8a5a3a;font-size:15px}
+.panel ul{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:8px}
+.panel li{background:#fde7c4;border-radius:12px;padding:10px 14px;font-weight:700;font-size:18px}
+.panel li small{display:block;font-weight:500;font-size:15px;color:#7a4c2c}
+.panel .art{border-radius:16px;overflow:hidden;margin:12px 0 10px;border:4px solid #f2c14e;background:#bfe0ea}.panel .art svg{display:block;width:100%;height:auto}
+.panel .cap{margin:0;font:700 22px/1.25 Caveat,cursive;color:#7a3b22}
+.panel .face{margin:6px auto 12px}
+.flag{transform-box:fill-box;transform-origin:0 50%;animation:flag .6s ease-in-out infinite alternate}
+@keyframes flag{to{transform:scaleX(.78) skewY(4deg)}}
+.laser{animation:laser 2.4s linear infinite}
+@keyframes laser{0%,15%{opacity:0;stroke-dashoffset:60}30%{opacity:1}100%{opacity:1;stroke-dashoffset:0}}
+.readout{transform-box:fill-box;transform-origin:50% 100%;animation:readout 2.4s ease-out infinite}
+@keyframes readout{0%,45%{opacity:0;transform:scale(.4)}60%,100%{opacity:1;transform:none}}
+.sight{animation:hand 1.2s ease-in-out infinite alternate}
+.buzz{animation:buzz .09s linear infinite alternate}
+@keyframes buzz{to{transform:translate(.8px,-.6px)}}
+.wave{opacity:0;animation:wave 1.6s ease-out infinite}
+@keyframes wave{0%{opacity:0}30%{opacity:.9}100%{opacity:0;transform:translateX(8px)}}
+.fog{animation:fog 2.8s ease-out infinite}
+@keyframes fog{0%{opacity:.9;transform:none}100%{opacity:0;transform:translate(14px,-30px) scale(.6)}}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 1.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.flash{opacity:0;animation:flash 3s linear infinite}
+@keyframes flash{0%,38%{opacity:0}42%{opacity:.9}52%,100%{opacity:0}}
+.shot{transform-box:fill-box;transform-origin:50% 50%;animation:shot 3s ease-out infinite}
+@keyframes shot{0%,42%{opacity:0;transform:scale(.3) rotate(-10deg)}55%,92%{opacity:1;transform:rotate(3deg)}100%{opacity:0;transform:rotate(3deg)}}
+.snap{animation:snapc 3s ease-in-out infinite}
+@keyframes snapc{38%{transform:none}42%{transform:translateY(2px)}48%{transform:none}}
+.swing{transform-box:fill-box;transform-origin:50% 0;animation:swing 1s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.nt{opacity:0;animation:note 2.4s ease-out infinite}
+@keyframes note{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(34px,-46px) rotate(18deg)}}
+.flyin{animation:flyin 1.6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes flyin{from{transform:translate(140px,-90px)}to{transform:none}}
+.hop{animation:hop .5s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-3px)}}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:wing .18s ease-in-out infinite alternate}
+@keyframes wing{to{transform:scaleY(-.6)}}
+.twist{transform-box:fill-box;transform-origin:0 50%;animation:twist .35s ease-in-out infinite alternate}
+@keyframes twist{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.callhand{animation:hand .7s ease-in-out infinite alternate}
+@keyframes hand{to{transform:translate(1px,-2px)}}
+.panel .soon{font-size:14px;color:#8a5a3a;margin:8px 0 0}
+.panel .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.panel .alt{background:none;border:2px solid #c9a27a;color:#5b3416;border-radius:999px;padding:10px 22px;min-height:48px;font-weight:700}
+.burst{position:absolute;width:10px;height:14px;border-radius:2px;pointer-events:none;animation:burst 1.4s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SCENE 1: Santa Mahudi & Ginger ============ -->
+<section class="scene" id="intro" aria-label="Santa Mahudi flies in">
+  <svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#0d223d"/><stop offset=".55" stop-color="#2c5a85"/><stop offset="1" stop-color="#8fb0cc"/>
+      </linearGradient>
+      <radialGradient id="halo"><stop offset="0" stop-color="#fff3d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff3d6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#ffcf6e" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf6e" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9db7cf"/><stop offset="1" stop-color="#6f8fae"/></linearGradient>
+      <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6e3ee"/><stop offset="1" stop-color="#a9c0d4"/></linearGradient>
+      <linearGradient id="hill3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7fbfd"/><stop offset="1" stop-color="#cfdeea"/></linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <g id="stars" fill="#fff8e0"></g>
+    <circle cx="1220" cy="210" r="230" fill="url(#halo)"/>
+    <circle cx="1220" cy="210" r="110" fill="#fff3d6"/>
+    <circle cx="1185" cy="185" r="18" fill="#efe0bd"/><circle cx="1250" cy="245" r="12" fill="#efe0bd"/><circle cx="1260" cy="170" r="8" fill="#efe0bd"/>
+    <!-- Ghibli cumulus clouds -->
+    <g fill="#3f6690"><circle cx="220" cy="330" r="70"/><circle cx="310" cy="300" r="90"/><circle cx="420" cy="330" r="70"/><rect x="150" y="330" width="340" height="70" rx="35"/></g>
+    <g fill="#5f86ad"><circle cx="300" cy="285" r="62"/><circle cx="235" cy="315" r="45"/></g>
+    <g fill="#4a7099"><circle cx="1360" cy="420" r="60"/><circle cx="1450" cy="390" r="80"/><circle cx="1550" cy="420" r="60"/><rect x="1300" y="420" width="320" height="60" rx="30"/></g>
+    <g fill="#6c92b8"><circle cx="1440" cy="372" r="52"/></g>
+    <!-- far hills -->
+    <path d="M0 640 C200 560 380 590 560 600 S900 540 1100 580 1450 550 1600 590 V900 H0Z" fill="url(#hill1)"/>
+    <g fill="#5d7d9c" id="farpines"></g>
+    <!-- mid hills -->
+    <path d="M0 720 C240 650 520 690 760 670 S1180 640 1600 700 V900 H0Z" fill="url(#hill2)"/>
+    <!-- the Kadikar house -->
+    <g transform="translate(980 560)">
+      <circle cx="70" cy="90" r="120" fill="url(#glow)"/>
+      <rect x="0" y="40" width="150" height="100" fill="#8a5236"/>
+      <rect x="100" y="40" width="50" height="100" fill="#6d3e28"/>
+      <path d="M-18 48 L75 -20 L168 48Z" fill="#f4f8fb"/>
+      <path d="M75 -20 L168 48 L150 48 L75 -6Z" fill="#c9d8e6"/>
+      <rect x="110" y="-30" width="20" height="40" fill="#5b3424"/>
+      <rect x="18" y="66" width="34" height="34" rx="3" fill="#ffcf6e"/><rect x="34" y="66" width="2" height="34" fill="#8a5236"/>
+      <rect x="64" y="86" width="26" height="54" rx="3" fill="#ffb84d"/>
+      <path id="smoke" d="M120 -34 c-10 -20 18 -30 6 -52 c-10 -18 16 -30 8 -50" stroke="#e6eef5" stroke-width="10" fill="none" stroke-linecap="round" opacity=".55"/>
+    </g>
+    <!-- near snow -->
+    <path d="M0 800 C300 740 600 790 900 770 S1350 740 1600 780 V900 H0Z" fill="url(#hill3)"/>
+    <g id="nearpines"></g>
+  </svg>
+
+  <div id="flyer" aria-hidden="true">
+    <svg viewBox="0 0 560 230">
+      <!-- reins -->
+      <path d="M238 112 C300 132 360 128 408 118" stroke="#7a4a2a" stroke-width="3" fill="none"/>
+      <path d="M238 118 C300 145 370 142 410 130" stroke="#7a4a2a" stroke-width="3" fill="none"/>
+      <!-- sleigh -->
+      <path d="M40 180 H250 c20 0 26 -20 10 -24" stroke="#f2c14e" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M80 160 v20 M200 160 v20" stroke="#f2c14e" stroke-width="6"/>
+      <!-- gift sack -->
+      <path d="M40 120 C30 70 70 40 100 52 C130 40 150 80 130 125Z" fill="#7d5a3a"/>
+      <path d="M100 52 C130 40 150 80 130 125 L110 125 C125 90 115 60 100 52Z" fill="#614329"/>
+      <rect x="62" y="36" width="34" height="26" fill="#2f7a4f" transform="rotate(-12 79 49)"/><rect x="76" y="34" width="6" height="28" fill="#f2c14e" transform="rotate(-12 79 49)"/>
+      <rect x="98" y="30" width="26" height="24" fill="#3a74b5" transform="rotate(10 111 42)"/>
+      <path d="M30 100 H230 C250 100 255 120 248 140 L240 160 H60 C40 160 22 140 30 100Z" fill="#c8312f"/>
+      <path d="M60 160 H240 L248 140 C250 132 250 126 248 120 C230 150 120 150 40 145 C44 152 52 160 60 160Z" fill="#9b2422"/>
+      <path d="M30 100 H230" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/>
+      <path d="M70 128 q20 -14 40 0 q20 14 40 0 q20 -14 40 0" stroke="#f2c14e" stroke-width="3" fill="none"/>
+      <!-- Santa Mahudi -->
+      <g>
+        <path d="M150 100 C150 60 170 46 196 46 C224 46 242 62 242 100Z" fill="#c8312f"/>
+        <path d="M150 100 C152 70 165 52 186 48 C172 62 170 82 174 100Z" fill="#e0453f"/>
+        <rect x="150" y="84" width="92" height="10" fill="#2a1a12"/><rect x="190" y="82" width="14" height="14" rx="2" fill="#f2c14e"/>
+        <!-- arm holding reins -->
+        <path d="M220 70 C236 78 240 96 238 112" stroke="#c8312f" stroke-width="16" stroke-linecap="round" fill="none"/>
+        <circle cx="238" cy="114" r="8" fill="#2a1a12"/>
+        <!-- Mahir: curly hair, glasses -->
+        <g fill="#1e1410"><circle cx="176" cy="22" r="9"/><circle cx="173" cy="34" r="8"/><circle cx="224" cy="22" r="9"/><circle cx="227" cy="34" r="7"/></g>
+        <ellipse cx="200" cy="30" rx="22" ry="25" fill="#c48e68"/>
+        <path d="M200 6 C218 6 222 22 222 30 C214 26 206 30 200 30Z" fill="#b07b56" opacity=".5"/>
+        <g fill="#1e1410"><circle cx="184" cy="14" r="7"/><circle cx="194" cy="11" r="7"/><circle cx="205" cy="11" r="7"/><circle cx="215" cy="14" r="7"/><circle cx="190" cy="18" r="5"/><circle cx="210" cy="18" r="5"/></g>
+        <g fill="none" stroke="#b89a64" stroke-width="1.8"><rect x="182" y="24" width="15" height="11" rx="4"/><rect x="203" y="24" width="15" height="11" rx="4"/><path d="M197 28 h6"/></g>
+        <path d="M187 30 q3 -3 6 0 M207 30 q3 -3 6 0" stroke="#2a1a12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M193 43 q7 5 14 0" stroke="#2a1a12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="184" cy="39" r="3.5" fill="#d9846a" opacity=".55"/><circle cx="216" cy="39" r="3.5" fill="#d9846a" opacity=".55"/>
+        <path d="M184 54 C190 62 210 62 216 54 L218 60 C206 68 194 68 182 60Z" fill="#fbfbf7"/>
+        <!-- hat -->
+        <path d="M174 12 C176 -14 214 -18 228 -2 C238 8 244 16 250 10" stroke="#c8312f" stroke-width="0" fill="#c8312f"/>
+        <path d="M176 6 C178 -20 214 -24 228 -10 L254 6 L226 4Z" fill="#c8312f"/>
+        <circle cx="256" cy="6" r="8" fill="#fbfbf7"/>
+        <rect x="172" y="0" width="58" height="12" rx="6" fill="#fbfbf7"/>
+      </g>
+      <!-- Ginger the goldendoodle -->
+      <g transform="translate(0 4)">
+        <g class="tail"><circle cx="372" cy="98" r="12" fill="#d9a05b"/><circle cx="360" cy="90" r="10" fill="#e2ad69"/></g>
+        <g class="leg b"><rect x="392" y="128" width="14" height="40" rx="7" fill="#b97e3d"/></g>
+        <g class="leg"><rect x="466" y="128" width="14" height="40" rx="7" fill="#b97e3d"/></g>
+        <g fill="#d9a05b">
+          <circle cx="398" cy="112" r="24"/><circle cx="425" cy="104" r="26"/><circle cx="452" cy="108" r="25"/><circle cx="474" cy="114" r="20"/>
+          <circle cx="410" cy="128" r="18"/><circle cx="440" cy="130" r="18"/><circle cx="465" cy="130" r="16"/>
+        </g>
+        <g fill="#efc07f"><circle cx="420" cy="92" r="12"/><circle cx="440" cy="90" r="10"/><circle cx="404" cy="98" r="9"/></g>
+        <g class="leg"><rect x="404" y="130" width="15" height="42" rx="7.5" fill="#d9a05b"/></g>
+        <g class="leg b"><rect x="478" y="128" width="15" height="42" rx="7.5" fill="#d9a05b"/></g>
+        <!-- scarf -->
+        <path d="M478 92 C490 104 506 104 516 94 L520 104 C506 116 486 114 474 104Z" fill="#c8312f"/>
+        <path d="M486 108 l-6 24 l12 -4 l4 -20Z" fill="#9b2422"/>
+        <!-- head -->
+        <g fill="#d9a05b"><circle cx="500" cy="74" r="26"/><circle cx="486" cy="60" r="14"/><circle cx="508" cy="54" r="15"/><circle cx="494" cy="50" r="13"/></g>
+        <g fill="#efc07f"><circle cx="500" cy="48" r="9"/><circle cx="512" cy="58" r="7"/></g>
+        <ellipse cx="528" cy="82" rx="18" ry="14" fill="#e8bb7b"/>
+        <g class="ear"><ellipse cx="480" cy="84" rx="11" ry="22" fill="#c48a45"/></g>
+        <circle cx="508" cy="70" r="3.6" fill="#2a1a12"/><circle cx="509" cy="69" r="1.2" fill="#fff"/>
+        <ellipse cx="542" cy="76" rx="6" ry="5" fill="#3a2418"/>
+        <path d="M528 90 q6 6 12 0" stroke="#3a2418" stroke-width="2" fill="none"/>
+        <path d="M532 92 q4 14 10 2" fill="#e77b8a"/>
+      </g>
+      <!-- name tags -->
+      <text x="186" y="216" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="24" fill="#fff8e7">Santa Mahudi</text>
+      <text x="450" y="216" text-anchor="middle" font-family="Caveat,cursive" font-weight="700" font-size="24" fill="#fff8e7">Ginger</text>
+    </svg>
+  </div>
+
+  <canvas id="snow"></canvas>
+
+  <div class="card" id="introCard">
+    <h1>Merry Christmas, Kadikars</h1>
+    <p>Santa Mahudi and Ginger flew all night to get here. Everyone's presents are waiting under the tree.</p>
+    <button class="btn" id="goIn" type="button">Go inside to the tree</button>
+  </div>
+  <button class="ghost" id="skip" type="button">Skip to the tree</button>
+</section>
+
+<!-- ============ SCENE 2: The tree ============ -->
+<section class="scene off" id="room" aria-label="The Christmas tree">
+  <svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="wallg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9c2c4"/><stop offset="1" stop-color="#a99d9c"/></linearGradient>
+      <radialGradient id="warmglow" cx=".5" cy=".55"><stop offset="0" stop-color="#ffcf6e" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf6e" stop-opacity="0"/></radialGradient>
+      <linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3a5c"/><stop offset="1" stop-color="#6f93b5"/></linearGradient>
+      <pattern id="brick" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#9a4a37"/><path d="M0 19.5H40M20 0V10M0 10H40M0 10V20M40 10V20" stroke="#7a3829" stroke-width="2"/></pattern>
+    </defs>
+    <rect width="1600" height="900" fill="url(#wallg)"/>
+    <!-- tall black-framed windows, brick house and snow outside -->
+    <g id="windows"></g>
+    <!-- light oak floor -->
+    <rect y="720" width="1600" height="180" fill="#c9965f"/>
+    <g stroke="#b07f4c" stroke-width="2" id="planks"></g>
+    <rect y="712" width="1600" height="14" fill="#efeae6"/>
+    <ellipse cx="800" cy="520" rx="620" ry="430" fill="url(#warmglow)"/>
+    <!-- red persian rug -->
+    <path d="M140 900 L330 770 H1270 L1460 900Z" fill="#a8312c"/>
+    <path d="M200 900 L360 790 H1240 L1400 900" fill="none" stroke="#2f4f7a" stroke-width="10"/>
+    <path d="M250 900 L385 808 H1215 L1350 900" fill="none" stroke="#e8c58a" stroke-width="4" stroke-dasharray="10 8"/>
+    <g fill="#2f4f7a" opacity=".85"><path d="M800 820 l40 30 l-40 30 l-40 -30Z"/><path d="M600 830 l24 18 l-24 18 l-24 -18Z"/><path d="M1000 830 l24 18 l-24 18 l-24 -18Z"/></g>
+    <!-- red tree skirt -->
+    <ellipse cx="800" cy="745" rx="300" ry="36" fill="#c8312f"/>
+    <!-- white sofas at the edges -->
+    <g fill="#f3efe9"><rect x="-60" y="560" width="300" height="200" rx="40"/><rect x="-60" y="500" width="120" height="260" rx="36"/></g>
+    <g fill="#ddd6cd"><rect x="160" y="600" width="80" height="160" rx="30"/></g>
+    <rect x="20" y="520" width="110" height="80" rx="22" fill="#c8693c" transform="rotate(-8 75 560)"/>
+    <g fill="#f3efe9"><rect x="1360" y="560" width="300" height="200" rx="40"/><rect x="1540" y="500" width="120" height="260" rx="36"/></g>
+    <g fill="#ddd6cd"><rect x="1360" y="600" width="80" height="160" rx="30"/></g>
+    <rect x="1460" y="520" width="100" height="80" rx="22" fill="#1f3554" transform="rotate(8 1510 560)"/>
+  </svg>
+
+  <div class="roomwrap">
+    <header class="top">
+      <h2>Under the Kadikar tree</h2>
+      <p id="count">Tap a present to unwrap it</p>
+    </header>
+    <div class="stage">
+      <svg id="tree" viewBox="0 0 600 860" aria-hidden="true">
+        <rect x="282" y="780" width="36" height="40" fill="#3a2316"/>
+        <g id="tiers"></g>
+        <!-- gold mesh ribbon down the sides -->
+        <g stroke="#d9b45a" stroke-width="6" fill="none" opacity=".85" stroke-linecap="round">
+          <path d="M270 110 C220 260 250 380 180 520 S160 700 120 760"/>
+          <path d="M330 110 C380 260 360 400 440 540 S470 700 500 760"/>
+        </g>
+        <g id="baubles"></g>
+        <g id="lights"></g>
+        <!-- cream nutcracker ribbons cascading from the bow -->
+        <g fill="none" stroke-linecap="round">
+          <path id="rib1" d="M280 96 C250 200 260 320 220 450 S170 650 160 800" stroke="#f1e7d6" stroke-width="20"/>
+          <path d="M280 96 C250 200 260 320 220 450 S170 650 160 800" stroke="#b8322c" stroke-width="10" stroke-dasharray="6 7 3 22"/>
+          <path d="M322 96 C360 220 350 330 395 450 S440 640 450 790" stroke="#f1e7d6" stroke-width="20"/>
+          <path d="M322 96 C360 220 350 330 395 450 S440 640 450 790" stroke="#b8322c" stroke-width="10" stroke-dasharray="6 7 3 22"/>
+        </g>
+        <!-- big bow topper -->
+        <g transform="translate(300 74)">
+          <path d="M0 0 C-40 -50 -80 -30 -66 4 C-56 28 -20 16 0 0Z" fill="#efe3cf"/>
+          <path d="M0 0 C40 -50 80 -30 66 4 C56 28 20 16 0 0Z" fill="#e3d4bb"/>
+          <path d="M0 0 C-30 -70 10 -80 14 -46 C16 -26 8 -10 0 0Z" fill="#f4ebdc"/>
+          <path d="M-60 -6 C-50 -24 -30 -22 -20 -6 M60 -6 C50 -24 30 -22 20 -6 M2 -60 C8 -40 4 -24 0 -10" stroke="#b8322c" stroke-width="4" fill="none" stroke-dasharray="4 6"/>
+          <circle r="11" fill="#d8c6a8"/>
+        </g>
+      </svg>
+      <div id="gifts"></div>
+      <div id="done" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Unwrapping ============ -->
+<div id="reveal" role="dialog" aria-modal="true" aria-labelledby="rname">
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+{
+/* =========================================================
+   EDIT HERE: the family and their gifts.
+   Each gift: {title:'Cozy scarf', note:'For cold mornings'}
+   paper: trees | merry | stripes (the wrapping under their tree)
+   ========================================================= */
+const PEOPLE = [
+  {id:'kavya',  name:'Kavya',        full:'Kavya',           paper:'trees',   ribbon:'#c8312f',
+   look:{skin:'#8a5a3c', hair:'#1e1410', style:'long', shirt:'#f6f2ea', print:'#c8312f'}, gifts:[]},
+  {id:'ratna',  name:'Ratna Massi',  full:'Rachana Kadikar', paper:'merry',   ribbon:'#c8312f',
+   look:{skin:'#c99372', hair:'#2a1a12', style:'shoulder', shirt:'#1f2a44'}, gifts:[]},
+  {id:'bimal',  name:'Bimal Massa',  full:'Bimal Kadikar',   paper:'stripes', ribbon:'#f1e7d6',
+   look:{skin:'#c99372', hair:'#9a948c', style:'short', shirt:'#f6f2ea', print:'#c8312f', hat:true}, gifts:[]},
+  {id:'parima', name:'Parima Didi',  full:'Parima',          paper:'merry',   ribbon:'#2f7a4f',
+   look:{skin:'#e0b08f', hair:'#4a2a1e', style:'long', shirt:'#2c5a3a'}, gifts:[]},
+  {id:'varun',  name:'Varun Bhaiya', full:'Varun Kadikar',   paper:'trees',   ribbon:'#c8312f',
+   look:{skin:'#c99372', hair:'#1e1410', style:'swept', shirt:'#efe8da', beard:true}, gifts:[]},
+];
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = (a,b) => a + Math.random()*(b-a);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- storybook portraits drawn from the family photo ---------- */
+function avatarInner(p){
+  const k = p.look, s = k.skin, h = k.hair;
+  const back = k.style==='long' ? `<path d="M34 50 C30 20 90 20 86 50 C90 80 96 100 92 112 H28 C24 100 30 80 34 50Z" fill="${h}"/>`
+             : k.style==='shoulder' ? `<path d="M35 50 C32 22 88 22 85 50 C88 70 90 88 84 96 H36 C30 88 32 70 35 50Z" fill="${h}"/>` : '';
+  const top = {
+    long:`<path d="M37 52 C36 28 84 26 84 50 C76 38 58 34 46 40 C42 44 40 48 37 52Z" fill="${h}"/>`,
+    shoulder:`<path d="M37 54 C34 28 86 28 84 52 C72 36 52 38 44 42 C40 46 38 50 37 54Z" fill="${h}"/>`,
+    short:`<path d="M38 52 C38 40 42 34 46 36 M82 52 C82 40 78 34 74 36" stroke="${h}" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    swept:`<path d="M38 50 C34 22 64 16 80 26 C88 32 86 44 82 50 C76 36 52 34 38 50Z" fill="${h}"/>`
+  }[k.style];
+  const beard = k.beard ? `<path d="M39 58 C40 84 50 92 60 92 C70 92 80 84 81 58 C78 72 70 76 60 76 C50 76 42 72 39 58Z" fill="${h}"/>` : '';
+  const hat = k.hat ? `<path d="M36 40 C38 10 80 6 88 26 L100 44 L84 36Z" fill="#c8312f"/><circle cx="100" cy="46" r="7" fill="#fff"/><rect x="32" y="34" width="56" height="12" rx="6" fill="#fff"/>` : '';
+  const print = k.print ? `<circle cx="60" cy="108" r="7" fill="${k.print}"/>` : '';
+  return `${back}
+    <path d="M18 122 C22 100 40 92 60 92 C80 92 98 100 102 122Z" fill="${k.shirt}"/>${print}
+    <rect x="53" y="76" width="14" height="18" fill="${s}"/>
+    <ellipse cx="60" cy="56" rx="23" ry="26" fill="${s}"/>
+    <circle cx="44" cy="64" r="5" fill="#e07a6a" opacity=".45"/><circle cx="76" cy="64" r="5" fill="#e07a6a" opacity=".45"/>
+    <path d="M47 57 q4 -4 8 0 M65 57 q4 -4 8 0" stroke="#2a1a12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    ${beard}<path d="M51 69 q9 8 18 0" stroke="${k.beard?'#f5f0ea':'#2a1a12'}" stroke-width="2.6" fill="${k.beard?'#f5f0ea':'none'}" stroke-linecap="round"/>
+    ${top}${hat}`;
+}
+const avatar = p => `<svg viewBox="0 0 120 120" role="img" aria-label="${esc(p.name)}"><rect width="120" height="120" fill="#f6dcae"/>${avatarInner(p)}</svg>`;
+
+/* ---------- gift scenes: each person using their present ---------- */
+const note = (x,y,d,c='#3a2314') => `<g class="nt" style="animation-delay:${d}s"><g transform="translate(${x} ${y})"><path d="M0 0 v-14 l9 -3 v14" stroke="${c}" stroke-width="2" fill="none"/><ellipse cx="-2" cy="1" rx="3.4" ry="2.6" fill="${c}"/><ellipse cx="7" cy="-2" rx="3.4" ry="2.6" fill="${c}"/></g></g>`;
+const bird = (x,y,body,belly,d,crest) => `<g class="flyin" style="animation-delay:${d}s"><g transform="translate(${x} ${y})"><g class="hop" style="animation-delay:${d+1.6}s">
+  <path d="M8 2 l12 4 l-12 3Z" fill="${body}"/>
+  <circle r="10" fill="${body}"/><ellipse cx="-3" cy="4" rx="6" ry="5" fill="${belly}"/>
+  <circle cx="-7" cy="-7" r="7" fill="${body}"/>${crest?`<path d="M-9 -13 l3 -8 l4 7Z" fill="${body}"/>`:''}
+  <path d="M-14 -7 l-6 2 l6 2Z" fill="#f2a33a"/><circle cx="-9" cy="-8" r="1.6" fill="#1b120c"/>
+  <ellipse class="wing" cx="3" cy="-1" rx="7" ry="4.5" fill="${belly==='#f6efe2'?'#2c5d9c':'#9b2422'}"/>
+  <path d="M-4 9 v4 M1 9 v4" stroke="#6b4a2a" stroke-width="1.5"/></g></g></g>`;
+const SCENES = {
+  varun: p => ({
+    caption: 'Varun Bhaiya snaps the shot. Ginger nailed it.',
+    art: `<svg viewBox="0 0 320 220" role="img" aria-label="Varun Bhaiya taking a photo of Ginger with a mini camera">
+      <defs><linearGradient id="gsky5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c99a"/><stop offset="1" stop-color="#fbe9d0"/></linearGradient></defs>
+      <rect width="320" height="220" fill="url(#gsky5)"/>
+      <circle cx="60" cy="60" r="30" fill="#fff3d6" opacity=".8"/>
+      <path d="M0 150 C90 130 200 146 320 130 V220 H0Z" fill="#e6eef5"/>
+      <path d="M0 176 C100 164 220 178 320 166 V220 H0Z" fill="#f7fbfd"/>
+      <path d="M262 132 l14 -44 l14 44Z" fill="#3f7a52"/><path d="M276 88 l6 18 h-12Z" fill="#f7fbfd"/>
+      <g transform="translate(30 76) scale(1.2)">${avatarInner(p)}</g>
+      <!-- the gift: mini retro camera with a keychain -->
+      <g class="snap">
+        <g transform="translate(136 140)">
+          <g class="swing"><circle cx="-4" cy="20" r="2.5" fill="none" stroke="#c9ccd1" stroke-width="1.6"/><path d="M-4 22 v10 M-6 25 h4 M-6 29 h4" stroke="#c9ccd1" stroke-width="1.4"/><circle cx="-4" cy="38" r="6" fill="none" stroke="#c9ccd1" stroke-width="2"/></g>
+          <rect x="0" y="4" width="62" height="38" rx="5" fill="#1f1f22"/>
+          <rect x="0" y="0" width="62" height="14" rx="5" fill="#d8dbdf"/><rect x="0" y="9" width="62" height="5" fill="#b9bdc2"/>
+          <rect x="30" y="-6" width="20" height="9" rx="2" fill="#d8dbdf"/>
+          <circle cx="14" cy="-2" r="4.5" fill="#c9ccd1"/><circle cx="24" cy="-2" r="4" fill="#c9ccd1"/>
+          <rect x="0" y="36" width="62" height="6" rx="3" fill="#b9bdc2"/>
+          <rect x="7" y="17" width="12" height="7" rx="1.5" fill="#2e3036" stroke="#c9ccd1" stroke-width="1"/>
+          <g fill="#0d0d0f"><circle cx="9" cy="31" r="1"/><circle cx="13" cy="31" r="1"/><circle cx="9" cy="34" r="1"/><circle cx="13" cy="34" r="1"/></g>
+          <circle cx="40" cy="26" r="13" fill="#c9ccd1"/><circle cx="40" cy="26" r="13" fill="none" stroke="#9fa4aa" stroke-width="1.4" stroke-dasharray="1.5 1.5"/>
+          <circle cx="40" cy="26" r="8.5" fill="#e3e6ea"/><circle cx="40" cy="26" r="5.5" fill="#15161a"/><circle cx="38" cy="24" r="1.6" fill="#7da7d9"/>
+          <circle cx="56" cy="16" r="2.4" fill="#e9ecef"/>
+        </g>
+        <circle cx="136" cy="176" r="8" fill="${p.look.skin}"/><circle cx="196" cy="176" r="8" fill="${p.look.skin}"/>
+      </g>
+      <!-- the shot: Ginger on the preview screen -->
+      <g class="shot">
+        <rect x="214" y="30" width="92" height="66" rx="8" fill="#1f1f22"/>
+        <rect x="220" y="36" width="80" height="54" rx="3" fill="#f2c14e"/>
+        <g transform="translate(260 66)">
+          <g fill="#d9a05b"><circle r="15"/><circle cx="-10" cy="-10" r="8"/><circle cx="10" cy="-10" r="8"/><circle cy="-14" r="8"/></g>
+          <ellipse cx="-14" cy="2" rx="5" ry="10" fill="#c48a45"/><ellipse cx="14" cy="2" rx="5" ry="10" fill="#c48a45"/>
+          <ellipse cy="6" rx="8" ry="6" fill="#e8bb7b"/><ellipse cy="3" rx="3.4" ry="2.6" fill="#3a2418"/>
+          <circle cx="-6" cy="-3" r="2" fill="#2a1a12"/><circle cx="6" cy="-3" r="2" fill="#2a1a12"/>
+          <path d="M-2 10 q2 7 4 0" fill="#e77b8a"/>
+        </g>
+      </g>
+      <rect class="flash" width="320" height="220" fill="#fff"/>
+    </svg>`
+  }),
+  kavya: p => ({
+    caption: 'Kavya takes the stage. Encore, encore!',
+    art: `<svg viewBox="0 0 320 220" role="img" aria-label="Kavya singing into a karaoke microphone on a little stage">
+      <rect width="320" height="220" fill="#1d2a4a"/>
+      <path d="M0 0 H54 C46 60 60 130 40 220 H0Z" fill="#8e1f24"/><path d="M54 0 C46 60 60 130 40 220 H28 C44 130 36 60 40 0Z" fill="#6d1519"/>
+      <path d="M320 0 H266 C274 60 260 130 280 220 H320Z" fill="#8e1f24"/><path d="M266 0 C274 60 260 130 280 220 H292 C276 130 284 60 280 0Z" fill="#6d1519"/>
+      <path d="M0 0 H320 V16 Q160 30 0 16Z" fill="#a8312c"/>
+      <path d="M40 20 Q160 46 280 20" stroke="#2a1a12" stroke-width="1.5" fill="none"/>
+      ${['#ff5a4e','#f2c14e','#6fd3a4','#7cb6ff','#ff9de0','#f2c14e','#ff5a4e','#7cb6ff','#6fd3a4'].map((c,i)=>`<circle class="tw" style="animation-delay:${-i*.3}s" cx="${56+i*26}" cy="${26+Math.sin((i+.5)/9*Math.PI)*9}" r="4.5" fill="${c}"/>`).join('')}
+      <path d="M150 30 L80 200 H220Z" fill="#fff3c4" opacity=".16"/>
+      <rect y="186" width="320" height="34" fill="#8a5a36"/><rect y="186" width="320" height="5" fill="#a8744a"/>
+      <ellipse cx="150" cy="196" rx="70" ry="9" fill="#fff3c4" opacity=".25"/>
+      <g class="sway"><g transform="translate(78 76) scale(1.2)">${avatarInner(p)}</g>
+      <!-- the gift: black karaoke microphone with speaker body -->
+      <g transform="translate(166 158) rotate(-28)">
+        <rect x="-8" y="30" width="16" height="44" rx="6" fill="#1d1d20"/><rect x="-8" y="30" width="5" height="44" rx="2.5" fill="#34343a"/>
+        <rect x="-15" y="10" width="30" height="24" rx="5" fill="#26262b"/><rect x="-15" y="10" width="7" height="24" rx="3" fill="#3a3a41"/>
+        <g fill="#8d8f96"><rect x="-4" y="15" width="3" height="7" rx="1"/><rect x="2" y="15" width="3" height="7" rx="1"/><rect x="8" y="15" width="3" height="7" rx="1"/></g>
+        <circle cx="2" cy="27" r="3" fill="#4a4a52"/>
+        <rect x="-8" y="2" width="16" height="9" rx="3" fill="#1d1d20"/>
+        <circle cx="0" cy="-6" r="11" fill="#2a2a2f"/>
+        <path d="M-9 -6 H9 M-8 -11 H8 M-8 -1 H8 M-5 -15 H5 M-5 3 H5 M-4 -16 V4 M0 -17 V5 M4 -16 V4" stroke="#55565d" stroke-width=".9"/>
+        <circle cx="-4" cy="-10" r="3" fill="#fff" opacity=".18"/>
+      </g>
+      <circle cx="176" cy="186" r="8" fill="${p.look.skin}"/></g>
+      <g fill="none" stroke="#7cb6ff" stroke-width="2.2" stroke-linecap="round">
+        <path class="wave" d="M190 160 q8 10 0 20"/><path class="wave" style="animation-delay:.35s" d="M200 154 q12 16 0 32"/><path class="wave" style="animation-delay:.7s" d="M210 148 q16 22 0 44"/>
+      </g>
+      ${note(172,132,0,'#f2c14e')}${note(200,120,.6,'#ff9de0')}${note(186,108,1.2,'#7cb6ff')}${note(226,126,1.8,'#6fd3a4')}
+      <g class="tw" fill="#fff6d0"><path d="M240 70 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3Z"/></g>
+      <g class="tw" style="animation-delay:-1.2s" fill="#fff6d0"><path d="M80 60 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2Z"/></g>
+    </svg>`
+  }),
+  parima: p => ({
+    caption: 'Parima Didi lets the stress melt away.',
+    art: `<svg viewBox="0 0 320 220" role="img" aria-label="Parima Didi relaxing with a massager against her jaw">
+      <rect width="320" height="220" fill="#e9d9e6"/>
+      <rect x="196" y="22" width="96" height="112" rx="6" fill="#f4eef2"/>
+      <rect x="204" y="30" width="80" height="96" fill="#29486b"/>
+      <path d="M204 126 V108 Q240 98 284 110 V126Z" fill="#eef4f8"/>
+      <g fill="#fff"><circle cx="220" cy="48" r="2"/><circle cx="252" cy="62" r="2.4"/><circle cx="270" cy="42" r="1.8"/><circle cx="236" cy="86" r="2"/><circle cx="274" cy="90" r="2.2"/></g>
+      <path d="M244 30 V126 M204 78 H284" stroke="#f4eef2" stroke-width="5"/>
+      <rect y="170" width="320" height="50" fill="#c79a6e"/>
+      <rect x="-10" y="130" width="230" height="70" rx="26" fill="#f3efe9"/>
+      <rect x="226" y="150" width="20" height="24" rx="3" fill="#fff6e4"/><path d="M236 150 q-5 -8 0 -15 q5 7 0 15Z" fill="#f2a33a"/>
+      <circle cx="236" cy="142" r="16" fill="#ffcf6e" opacity=".3"/>
+      <g class="fog"><path d="M58 70 c8 -10 16 6 24 -4 c8 -10 16 6 24 -4" stroke="#8b6f86" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+      <g class="fog" style="animation-delay:1.3s"><path d="M120 58 c6 -8 12 4 18 -3 c6 -8 12 4 18 -3" stroke="#8b6f86" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+      <g transform="translate(30 76) scale(1.2)">${avatarInner(p)}</g>
+      <!-- calm waves -->
+      <g fill="none" stroke="#f38a9a" stroke-width="2.4" stroke-linecap="round">
+        <path class="wave" d="M178 140 q8 12 0 24"/><path class="wave" style="animation-delay:.4s" d="M188 134 q12 18 0 36"/><path class="wave" style="animation-delay:.8s" d="M198 128 q16 24 0 48"/>
+      </g>
+      <!-- the gift: cream massager with pink light and metal nodes -->
+      <g class="buzz">
+        <g transform="translate(132 150) rotate(-12)">
+          <ellipse cx="6" cy="0" rx="12" ry="20" fill="#ff8f9c" opacity=".45"/>
+          <g stroke="#c9ccd1" stroke-width="3.2" stroke-linecap="round"><path d="M8 -15 h-9 M8 -7 h-10 M8 1 h-10 M8 9 h-9 M8 16 h-7"/></g>
+          <g fill="#eef0f2"><circle cx="-2" cy="-15" r="2"/><circle cx="-3" cy="-7" r="2"/><circle cx="-3" cy="1" r="2"/><circle cx="-2" cy="9" r="2"/><circle cx="-0" cy="16" r="2"/></g>
+          <rect x="8" y="-20" width="6" height="40" rx="3" fill="#f5a3ad"/>
+          <path d="M14 -20 C44 -20 48 20 14 20Z" fill="#f6ecd9" stroke="#b8a07c" stroke-width="1.6"/>
+          <path d="M14 8 C34 12 40 6 42 -2 C42 12 32 20 14 20Z" fill="#e6d9c0"/>
+          <circle cx="27" cy="-6" r="6" fill="#1b1f2a" stroke="#d9a27a" stroke-width="1.4"/>
+          <text x="27" y="-3" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="8" fill="#b9c4ff">6</text>
+          <circle cx="24" cy="8" r="2.6" fill="none" stroke="#d9a27a" stroke-width="1.2"/><circle cx="32" cy="7" r="2.6" fill="none" stroke="#d9a27a" stroke-width="1.2"/>
+        </g>
+        <circle cx="162" cy="164" r="8" fill="${p.look.skin}"/>
+      </g>
+      <g class="nt" style="animation-delay:.3s"><path d="M196 94 c-4 -6 -12 -1 -6 5 l6 6 6 -6 c6 -6 -2 -11 -6 -5z" fill="#f38a9a"/></g>
+      <g class="nt" style="animation-delay:1.5s"><path d="M168 82 c-3 -5 -9 -1 -5 4 l5 5 5 -5 c4 -5 -2 -9 -5 -4z" fill="#f38a9a"/></g>
+    </svg>`
+  }),
+  bimal: p => ({
+    caption: 'Bimal Massa lines up the pin. Perfect shot incoming!',
+    art: `<svg viewBox="0 0 320 220" role="img" aria-label="Bimal Massa sighting the flag on a golf green">
+      <defs><linearGradient id="gsky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ea"/><stop offset="1" stop-color="#e9f5f0"/></linearGradient></defs>
+      <rect width="320" height="220" fill="url(#gsky2)"/>
+      <g fill="#fff"><circle cx="230" cy="40" r="14"/><circle cx="248" cy="34" r="18"/><circle cx="268" cy="42" r="12"/><rect x="222" y="40" width="54" height="14" rx="7"/></g>
+      <path d="M0 140 C100 118 200 130 320 116 V220 H0Z" fill="#7fb36a"/>
+      <path d="M150 128 l12 -30 l12 30Z M300 118 l12 -34 l12 34Z" fill="#3f7a52"/>
+      <path d="M0 178 C110 160 220 170 320 156 V220 H0Z" fill="#5f9e52"/>
+      <ellipse cx="268" cy="166" rx="52" ry="13" fill="#8fcf72"/>
+      <ellipse cx="268" cy="166" rx="6" ry="2.5" fill="#2a3a22"/>
+      <rect x="267" y="96" width="2.5" height="70" fill="#f4f1ec"/>
+      <path class="flag" d="M269.5 96 L296 104 L269.5 112Z" fill="#c8312f"/>
+      <circle cx="210" cy="186" r="4.5" fill="#fff"/><path d="M208 190 h4 l-1 6 h-2Z" fill="#f2c14e"/>
+      <path class="laser" d="M166 140 L268 106" stroke="#e8251a" stroke-width="2" stroke-dasharray="4 5" fill="none"/>
+      <g class="readout"><rect x="214" y="68" width="62" height="24" rx="8" fill="#1b2a1e"/><text x="245" y="85" text-anchor="middle" font-family="Zen Maru Gothic,sans-serif" font-weight="700" font-size="14" fill="#9cf29c">152 yds</text></g>
+      <g transform="translate(20 76) scale(1.2)">${avatarInner(p)}</g>
+      <!-- the gift: white golf rangefinder, held to his eye -->
+      <g class="sight">
+        <g transform="translate(104 128)">
+          <rect x="-6" y="5" width="10" height="17" rx="3" fill="#1d1d1f"/><path d="M-6 8 h10 M-6 12 h10 M-6 16 h10" stroke="#3a3a3d" stroke-width="1"/>
+          <rect x="2" y="0" width="58" height="28" rx="11" fill="#f4f5f6"/>
+          <rect x="2" y="17" width="58" height="11" rx="6" fill="#d9dcdf"/>
+          <rect x="18" y="-3" width="8" height="4" rx="2" fill="#e3e5e7"/><rect x="30" y="-3" width="8" height="4" rx="2" fill="#e3e5e7"/>
+          <rect x="22" y="9" width="18" height="6" rx="2" fill="#1d1d1f"/>
+          <ellipse cx="60" cy="12" rx="6" ry="10" fill="#e7e9eb"/>
+          <ellipse cx="61" cy="11" rx="4" ry="7" fill="#2f6fb4"/><ellipse cx="62" cy="9" rx="1.5" ry="2.6" fill="#a9d8ff"/>
+          <ellipse cx="61" cy="23" rx="3" ry="3" fill="#2a2a2c"/>
+        </g>
+        <circle cx="124" cy="160" r="8" fill="${p.look.skin}"/><circle cx="150" cy="160" r="8" fill="${p.look.skin}"/>
+      </g>
+    </svg>`
+  }),
+  ratna: p => ({
+    caption: 'Ratna Massi called, and the birds came singing back.',
+    art: `<svg viewBox="0 0 320 220" role="img" aria-label="Ratna Massi calling the birds in a snowy garden">
+      <defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0ea"/><stop offset="1" stop-color="#fff0d4"/></linearGradient></defs>
+      <rect width="320" height="220" fill="url(#gsky)"/>
+      <circle cx="70" cy="46" r="26" fill="#fff6dc"/>
+      <path d="M0 170 C80 150 160 165 320 150 V220 H0Z" fill="#9cc58a"/>
+      <path d="M0 186 C90 170 200 182 320 172 V220 H0Z" fill="#f4f8fb"/>
+      <path d="M200 150 l14 -40 l14 40Z M250 152 l18 -52 l18 52Z" fill="#3f7a52"/><path d="M214 110 l6 18 h-12Z M268 100 l7 20 h-14Z" fill="#f4f8fb"/>
+      <path d="M330 52 C300 58 270 66 226 84" stroke="#6b4a2a" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M326 47 C298 53 268 61 230 78" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M276 66 l14 -18" stroke="#6b4a2a" stroke-width="4" stroke-linecap="round"/>
+      ${bird(252,64,'#c8312f','#e86a50',.6,true)}
+      ${bird(292,50,'#3a74b5','#f6efe2',1.3,false)}
+      <g transform="translate(30 76) scale(1.2)">${avatarInner(p)}</g>
+      <!-- the gift in her hands -->
+      <g class="callhand">
+        <g transform="translate(118 158) rotate(-14)">
+          <rect x="0" y="-7" width="40" height="14" rx="6" fill="#b5834f"/><rect x="0" y="-7" width="40" height="5" rx="3" fill="#d2a06a"/>
+          <path d="M8 -7 v14 M16 -7 v14" stroke="#8a5d33" stroke-width="1.2"/>
+          <g class="twist"><rect x="40" y="-4" width="14" height="8" rx="3" fill="#a9b0b6"/><rect x="40" y="-4" width="14" height="3" rx="1.5" fill="#d9dee2"/><circle cx="55" cy="0" r="3" fill="#8b9399"/></g>
+        </g>
+        <circle cx="128" cy="168" r="8" fill="${p.look.skin}"/><circle cx="160" cy="157" r="7" fill="${p.look.skin}"/>
+      </g>
+      ${note(186,140,0)}${note(196,130,.7,'#c8312f')}${note(184,124,1.4)}
+      ${note(238,52,2.2,'#c8312f')}${note(282,38,2.9,'#3a74b5')}
+    </svg>`
+  }),
+};
+
+/* ---------- scenery bits ---------- */
+const svgAdd = (g, tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); g.appendChild(el); return el; };
+for (let i = 0; i < 110; i++) svgAdd($('stars'), 'circle', {cx: rnd(0,1600), cy: rnd(0,520), r: rnd(.6,2.2), opacity: rnd(.3,1), class: Math.random()<.3?'tw':'' , style:`animation-delay:${rnd(-3,0)}s`});
+const pine = (g, x, y, s, c1, c2) => {
+  svgAdd(g,'path',{d:`M${x} ${y-90*s} L${x+34*s} ${y} H${x-34*s}Z`,fill:c1});
+  svgAdd(g,'path',{d:`M${x} ${y-90*s} L${x+34*s} ${y} H${x}Z`,fill:c2});
+  svgAdd(g,'path',{d:`M${x} ${y-90*s} L${x+12*s} ${y-58*s} L${x} ${y-62*s} L${x-12*s} ${y-58*s}Z`,fill:'#f4f8fb'});
+};
+[[120,612,.7],[170,606,.9],[640,598,.8],[700,590,.6],[1380,575,.8],[1440,582,.7],[1520,588,.9]].forEach(([x,y,s])=>pine($('farpines'),x,y,s,'#5d7d9c','#4d6c8a'));
+[[80,800,1.6],[190,790,1.2],[1460,790,1.5],[1560,800,1.1],[1330,792,.9]].forEach(([x,y,s])=>pine($('nearpines'),x,y,s,'#2f5a52','#24483f'));
+
+// room: two tall black-framed windows with the brick house and snow outside
+[[250,90],[1150,90]].forEach(([x,y])=>{
+  const g = $('windows'), W = 230, H = 560;
+  svgAdd(g,'rect',{x:x-22,y:y-22,width:W+44,height:H+44,fill:'#f4f1ec'});
+  svgAdd(g,'rect',{x,y,width:W,height:H,fill:'url(#win)'});
+  svgAdd(g,'rect',{x:x+30,y:y+190,width:W-30,height:H-190,fill:'url(#brick)'});
+  svgAdd(g,'path',{d:`M${x+20} ${y+196} L${x+130} ${y+130} L${x+W} ${y+196}Z`,fill:'#eef4f8'});
+  svgAdd(g,'rect',{x:x+80,y:y+260,width:60,height:80,fill:'#ffcf6e'});
+  svgAdd(g,'path',{d:`M${x} ${y+H} V${y+H-60} Q${x+80} ${y+H-90} ${x+150} ${y+H-66} T${x+W} ${y+H-70} V${y+H}Z`,fill:'#eef4f8'});
+  for (let i=0;i<30;i++) svgAdd(g,'circle',{cx:x+rnd(6,W-6),cy:y+rnd(6,H-80),r:rnd(1.5,3.4),fill:'#fff',opacity:rnd(.5,1)});
+  const f = {fill:'#1b1b1d'};
+  [0,W/2-4,W-8].forEach(dx=>svgAdd(g,'rect',{...f,x:x+dx,y,width:8,height:H}));
+  [0,H*.22,H*.47,H*.53,H*.76,H-8].forEach(dy=>svgAdd(g,'rect',{...f,x,y:y+dy,width:W,height:dy===H*.47||dy===H*.53?14:8}));
+  svgAdd(g,'rect',{x:x-30,y:y+H+18,width:W+60,height:14,fill:'#e7e2dc'});
+});
+for (let x = 0; x < 1600; x += 60) svgAdd($('planks'),'line',{x1:x*2.2-800,y1:900,x2:x,y2:725});
+
+// the Kadikar tree: tall, slim, full of warm white lights
+const AX = 300, TOP = 80, BASE = 790, HW = 255;
+const hw = y => HW * Math.pow((y-TOP)/(BASE-TOP), .92);
+const edge = (side) => { const pts = []; for (let y = TOP+10; y <= BASE; y += 18) { const w = hw(y); pts.push(`${AX+side*(w-14)} ${y-8}`, `${AX+side*(w+rnd(2,14))} ${y+6}`); } return pts; };
+const L = edge(-1), R = edge(1);
+svgAdd($('tiers'),'path',{d:`M${AX} ${TOP} L${L.join(' L')} Q${AX} ${BASE+30} ${R[R.length-1]} L${R.reverse().join(' L')}Z`,fill:'#2c5a33'});
+svgAdd($('tiers'),'path',{d:`M${AX} ${TOP} L${L.join(' L')} Q${AX-60} ${BASE+24} ${AX-30} ${BASE+16} C${AX-60} ${500} ${AX-20} ${260} ${AX} ${TOP}Z`,fill:'#4a7a3e'});
+svgAdd($('tiers'),'path',{d:`M${AX} ${TOP+40} C${AX+40} ${300} ${AX+120} ${560} ${AX+200} ${BASE} Q${AX+120} ${BASE+24} ${AX+40} ${BASE+20} C${AX+60} ${560} ${AX+20} ${300} ${AX} ${TOP+40}Z`,fill:'#1f4527',opacity:.75});
+for (let i = 0; i < 260; i++) { const y = rnd(TOP+20, BASE), w = hw(y)*.95, x = AX + rnd(-w, w), a = (x<AX?-1:1)*rnd(10,30);
+  svgAdd($('tiers'),'path',{d:`M${x} ${y} l${a*.6} ${rnd(6,12)}`,stroke: x<AX ? '#6f9a52' : '#3d6b3a', 'stroke-width':3, 'stroke-linecap':'round'}); }
+const orn = ['#c8312f','#d8b15a','#2f8a43','#e6e6e6','#c8312f','#f4ece0','#3a74b5'];
+for (let i = 0; i < 46; i++) { const y = rnd(TOP+70, BASE-30), w = hw(y)*.82, x = AX + rnd(-w, w), r = rnd(9,15), c = orn[i%7];
+  svgAdd($('baubles'),'line',{x1:x,y1:y-r-8,x2:x,y2:y-r,stroke:'#d8b15a','stroke-width':1.5});
+  if (i % 11 === 5) svgAdd($('baubles'),'ellipse',{cx:x,cy:y,rx:r*.7,ry:r*1.25,fill:'#f2cf3a'});
+  else svgAdd($('baubles'),'circle',{cx:x,cy:y,r,fill:c});
+  svgAdd($('baubles'),'circle',{cx:x-r*.35,cy:y-r*.35,r:r*.3,fill:'#fff',opacity:.6}); }
+for (let i = 0; i < 230; i++) { const y = rnd(TOP+20, BASE-6), w = hw(y)*.95, x = AX + rnd(-w, w);
+  if (i % 3 === 0) svgAdd($('lights'),'circle',{cx:x,cy:y,r:6,fill:'#ffe9a8',opacity:.25});
+  svgAdd($('lights'),'circle',{cx:x,cy:y,r:2.4,fill:'#fff6d0',class: i%4===0 ? 'tw' : '',style:`animation-delay:${rnd(-2.4,0)}s`}); }
+
+/* ---------- snow ---------- */
+const cv = $('snow'), ctx = cv.getContext('2d');
+let flakes = [];
+const size = () => { cv.width = innerWidth*devicePixelRatio; cv.height = innerHeight*devicePixelRatio;
+  flakes = Array.from({length: Math.min(160, innerWidth/7|0)}, () => ({x:rnd(0,cv.width),y:rnd(0,cv.height),r:rnd(1,3.2)*devicePixelRatio,v:rnd(.4,1.3),d:rnd(0,6)})); };
+size(); addEventListener('resize', size);
+let introOn = true;
+const snow = t => {
+  ctx.clearRect(0,0,cv.width,cv.height); ctx.fillStyle = '#ffffffd0';
+  for (const f of flakes){ f.y += f.v*devicePixelRatio; f.x += Math.sin(t/1400+f.d)*.4*devicePixelRatio;
+    if (f.y > cv.height) { f.y = -5; f.x = rnd(0,cv.width); }
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,7); ctx.fill(); }
+  if (introOn) requestAnimationFrame(snow);
+};
+if (!reduce) requestAnimationFrame(snow);
+
+/* ---------- intro flight ---------- */
+const flyer = $('flyer'), card = $('introCard');
+let sparkTimer;
+const startFlight = () => {
+  flyer.classList.add('go');
+  sparkTimer = setInterval(() => {
+    const r = flyer.getBoundingClientRect(); if (r.right < 0) return;
+    const s = document.createElement('i'); s.className = 'spark';
+    s.style.left = (r.left + r.width*.08) + 'px'; s.style.top = (r.top + r.height*.75 + rnd(-8,8)) + 'px';
+    s.style.background = Math.random()<.5 ? '#ffcf6e' : '#fff8e0';
+    $('intro').appendChild(s); setTimeout(() => s.remove(), 1700);
+  }, 70);
+  setTimeout(() => card.classList.add('show'), reduce ? 0 : 5200);
+  setTimeout(() => clearInterval(sparkTimer), 9500);
+};
+
+/* ---------- sound (tiny synthesized chimes) ---------- */
+let ac;
+const chime = (notes) => { try {
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  notes.forEach((f,i) => { const o = ac.createOscillator(), g = ac.createGain(); const t = ac.currentTime + i*.12;
+    o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.9);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+1); });
+} catch(e){} };
+
+/* ---------- scenes ---------- */
+let state = {scene:'intro', opened:[]};
+try { state.opened = JSON.parse(localStorage.getItem('kadikar-opened')||'[]'); } catch(e){}
+const save = () => { try { localStorage.setItem('kadikar-opened', JSON.stringify(state.opened)); } catch(e){} };
+const goRoom = (sound) => {
+  if (sound) chime([784,988,1175,1568]);
+  state.scene = 'room'; introOn = false; clearInterval(sparkTimer);
+  $('intro').classList.add('off'); $('room').classList.remove('off');
+};
+$('goIn').onclick = () => goRoom(true);
+$('skip').onclick = () => goRoom(true);
+
+/* ---------- presents ---------- */
+const initials = p => p.name.split(' ')[0].slice(0,1);
+const giftHTML = (p, cls='') => `<span class="lid"></span><span class="bow"></span><span class="box"></span>${cls}`;
+function renderGifts(){
+  $('gifts').innerHTML = PEOPLE.map((p,i) => `
+    <button type="button" class="gift ${esc(p.paper)} ${state.opened.includes(p.id)?'open':''}" data-id="${esc(p.id)}"
+      style="--r:${esc(p.ribbon)};--w:clamp(${78+(i%2)*14}px,${12+(i%3)}vw,${120+(i%2)*20}px)"
+      aria-label="Present for ${esc(p.name)}">
+      ${giftHTML(p)}<span class="tag">${esc(p.name)}</span>
+    </button>`).join('');
+  const n = state.opened.length;
+  $('count').textContent = n === 0 ? 'Tap a present to unwrap it' : `${n} of ${PEOPLE.length} unwrapped`;
+  const done = $('done');
+  if (n === PEOPLE.length) { done.innerHTML = 'Every present is open. Merry Christmas from Mahudi and Ginger! <button type="button" id="rewrap">Wrap them again</button>'; done.classList.add('show');
+    $('rewrap').onclick = () => { state.opened = []; save(); renderGifts(); }; }
+  else done.classList.remove('show');
+}
+$('gifts').addEventListener('click', e => { const b = e.target.closest('.gift'); if (b) unwrap(b.dataset.id); });
+
+function confetti(host){
+  const cols = ['#c8312f','#f2c14e','#2f7a4f','#3a74b5','#fff'];
+  for (let i=0;i<46;i++){ const c = document.createElement('i'); c.className='burst';
+    const a = rnd(0,Math.PI*2), d = rnd(90,230);
+    c.style.cssText = `left:50%;top:90px;background:${cols[i%5]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-60}px`;
+    host.appendChild(c); setTimeout(()=>c.remove(),1500); }
+}
+
+let lastFocus;
+function unwrap(id){
+  const p = PEOPLE.find(x => x.id === id); if (!p) return;
+  lastFocus = document.activeElement;
+  const already = state.opened.includes(id);
+  const sc = SCENES[id]?.(p);
+  const body = sc ? `<div class="art">${sc.art}</div><p class="cap">${esc(sc.caption)}</p>`
+    : `<div class="face">${avatar(p)}</div><ul><li>A surprise from Santa Mahudi<small>Still on its way from the North Pole</small></li></ul>`;
+  $('panel').innerHTML = `
+    <div class="big" id="big"><div class="gift ${esc(p.paper)}" style="--r:${esc(p.ribbon)}">${giftHTML(p)}</div></div>
+    <div class="who" id="who">
+      <h3 id="rname">For ${esc(p.name)}</h3>
+      ${body}
+      <div class="row"><button type="button" class="btn" id="nextG">Next present</button><button type="button" class="alt" id="closeG">Back to the tree</button></div>
+    </div>`;
+  $('reveal').classList.add('on');
+  const big = $('big'), gift = big.firstElementChild, who = $('who');
+  const show = () => { gift.parentElement.classList.add('pop'); confetti($('panel')); chime([1047,1319,1568,2093]);
+    setTimeout(()=>{ big.style.height='0'; big.style.margin='0'; big.style.overflow='hidden'; who.classList.add('show'); $('nextG').focus(); }, reduce?0:450);
+    if (!already) { state.opened.push(id); save(); renderGifts(); } };
+  if (reduce) show(); else { gift.classList.add('shake'); setTimeout(show, 1000); }
+  $('closeG').onclick = close;
+  $('nextG').onclick = () => { const next = PEOPLE.find(x => !state.opened.includes(x.id)); if (next) unwrap(next.id); else close(); };
+  $('nextG').textContent = PEOPLE.some(x => !state.opened.includes(x.id) && x.id !== id) ? 'Next present' : 'All done';
+}
+function close(){ $('reveal').classList.remove('on'); lastFocus?.focus?.(); }
+$('reveal').addEventListener('click', e => { if (e.target.id === 'reveal') close(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+renderGifts();
+
+/* keep place on reload */
+const boot = d => { if (d && d.scene === 'room') goRoom(false); else startFlight(); };
+window.claude?.hot?.snapshot?.(() => ({scene: state.scene}));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
