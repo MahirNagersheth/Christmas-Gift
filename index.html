@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kadikar Christmas</title>
-<meta name="claude:search" content="An animated, storybook-style Christmas page for a family. It opens with Santa riding a sleigh pulled by a golden doodle across a moonlit snowy sky, then moves inside to a decorated Christmas tree where each family member's wrapped present can be tapped to unwrap and reveal their gift. Hand-painted, cozy winter look like an animated film.">
+<meta name="claude:search" content="An animated, storybook-style Christmas page for a family. It opens with Santa riding a sleigh pulled by a golden doodle across a moonlit snowy sky, then moves inside to a decorated Christmas tree where each family member's wrapped present can be tapped to unwrap and see them using their gift. Once every present is open, Santa tumbles off the sleigh in a comic finale. Hand-painted, cozy winter look like an animated film.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Maru+Gothic:wght@500;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
@@ -102,6 +102,7 @@ header.top p{margin:0;font-size:16px;color:#4a2f20;font-weight:700}
 .panel li{background:#fde7c4;border-radius:12px;padding:10px 14px;font-weight:700;font-size:18px}
 .panel li small{display:block;font-weight:500;font-size:15px;color:#7a4c2c}
 .panel .art{border-radius:16px;overflow:hidden;margin:12px 0 10px;border:4px solid #f2c14e;background:#bfe0ea}.panel .art svg{display:block;width:100%;height:auto}
+.panel .what{display:inline-block;margin:8px 0 0;background:#c8312f;color:#fff;border-radius:999px;padding:5px 16px;font-weight:700;font-size:16px}
 .panel .cap{margin:0;font:700 22px/1.25 Caveat,cursive;color:#7a3b22}
 .panel .face{margin:6px auto 12px}
 .flag{transform-box:fill-box;transform-origin:0 50%;animation:flag .6s ease-in-out infinite alternate}
@@ -144,6 +145,31 @@ header.top p{margin:0;font-size:16px;color:#4a2f20;font-weight:700}
 .panel .alt{background:none;border:2px solid #c9a27a;color:#5b3416;border-radius:999px;padding:10px 22px;min-height:48px;font-weight:700}
 .burst{position:absolute;width:10px;height:14px;border-radius:2px;pointer-events:none;animation:burst 1.4s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+#finale{position:fixed;inset:0;z-index:30;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s}
+#finale.on{opacity:1;pointer-events:auto}
+.fsleigh,.ftumble{position:absolute;left:6vw;top:26vh;width:min(520px,62vw);transform:translateX(-90vw)}
+.fsleigh svg,.ftumble svg{width:100%;height:auto;display:block}
+.fsleigh .santaG,.fsleigh text{display:none}
+.ftumble svg>*:not(.santaG){display:none}
+.ffallen{position:absolute;left:42vw;top:58vh;width:min(320px,48vw);opacity:0}
+.fpuff{position:absolute;left:52vw;top:70vh;width:1px;height:1px}
+.fpuff i{position:absolute;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fff;opacity:0}
+.fbubble{position:absolute;left:50%;top:5vh;translate:-50% 0;width:min(520px,calc(100% - 32px));background:#fff8e7;color:#3a2314;border-radius:22px;padding:18px 22px 20px;text-align:center;box-shadow:0 12px 40px #0006;opacity:0}
+.fbubble .ouch{font:700 30px/1.1 "Kaisei Decol",serif;margin:0 0 8px;color:#c8312f}
+.fbubble p{margin:0 0 14px;font-size:17px}
+#finale.on .fsleigh{animation:fsl 6s cubic-bezier(.3,.1,.3,1) forwards}
+#finale.on .ftumble{animation:ftb 6s cubic-bezier(.3,.1,.3,1) forwards;transform-origin:33% 25%}
+#finale.on .ffallen{animation:fin .4s 4.25s both}
+#finale.on .fpuff i{animation:puff .9s 4.2s ease-out both}
+#finale.on .fbubble{animation:fin .6s 5.2s both}
+.fpuff i:nth-child(1){--x:-70px;--y:-30px}.fpuff i:nth-child(2){--x:60px;--y:-40px}.fpuff i:nth-child(3){--x:-20px;--y:-70px}.fpuff i:nth-child(4){--x:90px;--y:0px}.fpuff i:nth-child(5){--x:-90px;--y:10px}
+@keyframes fsl{0%{transform:translateX(-90vw)}40%{transform:translateX(0)}43%{transform:translateX(2vw) rotate(-5deg)}48%,100%{transform:none}}
+@keyframes ftb{0%{transform:translateX(-90vw)}40%{transform:none;opacity:1}55%{transform:translate(26vw,-16vh) rotate(280deg)}70%{transform:translate(38vw,30vh) rotate(560deg);opacity:1}71%,100%{transform:translate(38vw,30vh) rotate(560deg);opacity:0}}
+@keyframes fin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+@keyframes puff{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.4)}}
+.throb{animation:tw .5s ease-in-out infinite alternate}
+.dizzy{transform-box:view-box;transform-origin:100px 34px;animation:dizzy 1.6s linear infinite}
+@keyframes dizzy{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -214,7 +240,7 @@ header.top p{margin:0;font-size:16px;color:#4a2f20;font-weight:700}
       <path d="M30 100 H230" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/>
       <path d="M70 128 q20 -14 40 0 q20 14 40 0 q20 -14 40 0" stroke="#f2c14e" stroke-width="3" fill="none"/>
       <!-- Santa Mahudi -->
-      <g>
+      <g class="santaG">
         <path d="M150 100 C150 60 170 46 196 46 C224 46 242 62 242 100Z" fill="#c8312f"/>
         <path d="M150 100 C152 70 165 52 186 48 C172 62 170 82 174 100Z" fill="#e0453f"/>
         <rect x="150" y="84" width="92" height="10" fill="#2a1a12"/><rect x="190" y="82" width="14" height="14" rx="2" fill="#f2c14e"/>
@@ -238,7 +264,7 @@ header.top p{margin:0;font-size:16px;color:#4a2f20;font-weight:700}
         <rect x="172" y="0" width="58" height="12" rx="6" fill="#fbfbf7"/>
       </g>
       <!-- Ginger the goldendoodle -->
-      <g transform="translate(0 4)">
+      <g class="gingerG" transform="translate(0 4)">
         <g class="tail"><circle cx="372" cy="98" r="12" fill="#d9a05b"/><circle cx="360" cy="90" r="10" fill="#e2ad69"/></g>
         <g class="leg b"><rect x="392" y="128" width="14" height="40" rx="7" fill="#b97e3d"/></g>
         <g class="leg"><rect x="466" y="128" width="14" height="40" rx="7" fill="#b97e3d"/></g>
@@ -350,6 +376,60 @@ header.top p{margin:0;font-size:16px;color:#4a2f20;font-weight:700}
 </section>
 
 <!-- ============ Unwrapping ============ -->
+<!-- ============ Finale: Santa takes a tumble ============ -->
+<section id="finale" aria-label="Santa takes a tumble" aria-live="polite">
+  <svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="1600" height="900" fill="#173457"/>
+    <circle cx="1300" cy="170" r="90" fill="#fff3d6"/>
+    <g id="fstars" fill="#fff8e0"></g>
+    <path d="M0 640 C300 590 600 620 900 600 S1400 580 1600 610 V900 H0Z" fill="#9db7cf"/>
+    <path d="M0 720 C320 680 700 710 1000 690 S1450 680 1600 700 V900 H0Z" fill="#eef4f8"/>
+    <path d="M80 700 l40 -120 l40 120Z M1450 690 l36 -110 l36 110Z" fill="#2f5a52"/>
+    <path d="M120 580 l14 42 h-28Z M1486 580 l13 40 h-26Z" fill="#f4f8fb"/>
+  </svg>
+  <div class="fsleigh" id="fsleigh" aria-hidden="true"></div>
+  <div class="ftumble" id="ftumble" aria-hidden="true"></div>
+  <div class="fpuff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="ffallen" aria-hidden="true">
+    <svg viewBox="0 0 300 200">
+      <ellipse cx="150" cy="186" rx="130" ry="12" fill="#0002"/>
+      <!-- hat knocked off -->
+      <g transform="translate(30 168) rotate(-24)"><path d="M0 0 C4 -30 40 -34 52 -14 L66 4Z" fill="#c8312f"/><rect x="-4" y="-4" width="60" height="11" rx="5.5" fill="#fbfbf7"/><circle cx="68" cy="5" r="7" fill="#fbfbf7"/></g>
+      <!-- legs -->
+      <path d="M120 150 C150 146 180 146 205 150" stroke="#c8312f" stroke-width="22" stroke-linecap="round" fill="none"/>
+      <path d="M118 166 C150 172 176 176 200 174" stroke="#b02a28" stroke-width="22" stroke-linecap="round" fill="none"/>
+      <path d="M200 162 h28 a10 10 0 0 1 0 20 h-28Z" fill="#1d1414"/>
+      <rect x="203" y="132" width="16" height="26" rx="6" fill="#1d1414"/><path d="M206 132 l26 -4 v14 l-26 4Z" fill="#1d1414"/>
+      <!-- sprained ankle -->
+      <g stroke="#fbfbf7" stroke-width="5"><path d="M188 140 v20 M195 140 v20"/></g>
+      <g class="throb" fill="none" stroke="#e8251a" stroke-width="3" stroke-linecap="round"><path d="M182 128 l-6 -10 M192 124 v-12 M202 128 l6 -10"/></g>
+      <!-- body -->
+      <ellipse cx="108" cy="140" rx="46" ry="42" fill="#c8312f"/>
+      <path d="M70 120 C80 100 100 98 112 100 C96 110 88 130 92 170 C76 162 66 142 70 120Z" fill="#e0453f"/>
+      <rect x="64" y="146" width="90" height="11" fill="#2a1a12"/><rect x="102" y="144" width="14" height="15" rx="2" fill="#f2c14e"/>
+      <!-- arm clutching the ankle -->
+      <path d="M128 118 C150 118 170 126 184 140" stroke="#c8312f" stroke-width="16" stroke-linecap="round" fill="none"/>
+      <circle cx="186" cy="142" r="9" fill="#1d1414"/>
+      <!-- Mahir's head: curls, glasses, wincing -->
+      <g fill="#1e1410"><circle cx="78" cy="62" r="9"/><circle cx="74" cy="76" r="8"/><circle cx="122" cy="62" r="9"/><circle cx="126" cy="76" r="7"/></g>
+      <ellipse cx="100" cy="72" rx="22" ry="25" fill="#c48e68"/>
+      <g fill="#1e1410"><circle cx="82" cy="52" r="8"/><circle cx="93" cy="47" r="8"/><circle cx="105" cy="46" r="8"/><circle cx="116" cy="50" r="8"/><circle cx="88" cy="58" r="5"/><circle cx="112" cy="57" r="5"/></g>
+      <g fill="none" stroke="#b89a64" stroke-width="1.8"><rect x="82" y="65" width="15" height="11" rx="4"/><rect x="103" y="65" width="15" height="11" rx="4"/><path d="M97 69 h6"/></g>
+      <path d="M86 68 l6 3 l-6 3 M114 68 l-6 3 l6 3" stroke="#2a1a12" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="100" cy="87" rx="5" ry="6" fill="#5a1f1a"/>
+      <path d="M84 96 C90 104 110 104 116 96 L118 102 C106 110 94 110 82 102Z" fill="#fbfbf7"/>
+      <path d="M124 64 q4 6 0 9 q-4 -3 0 -9Z" fill="#7cc6ff"/>
+      <!-- dizzy stars -->
+      <g class="dizzy"><g fill="#f2c14e"><path d="M70 28 l3 7 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1Z"/><path d="M126 24 l2 5 l5 1 l-4 3 l1 5 l-4 -2 l-4 2 l1 -5 l-4 -3 l5 -1Z"/><circle cx="100" cy="16" r="3"/></g></g>
+    </svg>
+  </div>
+  <div class="fbubble" id="fbubble">
+    <p class="ouch">Ho ho... OWWW!</p>
+    <p>Ginger stopped for a squirrel and I flew right off the sleigh. I've sprained my ankle, so your real gifts are running a little late. Santa Mahudi promises they're on their way!</p>
+    <button class="btn" type="button" id="finaleClose">Back to the tree</button>
+  </div>
+</section>
+
 <div id="reveal" role="dialog" aria-modal="true" aria-labelledby="rname">
   <div class="panel" id="panel"></div>
 </div>
@@ -416,6 +496,7 @@ const bird = (x,y,body,belly,d,crest) => `<g class="flyin" style="animation-dela
   <path d="M-4 9 v4 M1 9 v4" stroke="#6b4a2a" stroke-width="1.5"/></g></g></g>`;
 const SCENES = {
   varun: p => ({
+    label: 'A mini retro keychain camera',
     caption: 'Varun Bhaiya snaps the shot. Ginger nailed it.',
     art: `<svg viewBox="0 0 320 220" role="img" aria-label="Varun Bhaiya taking a photo of Ginger with a mini camera">
       <defs><linearGradient id="gsky5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c99a"/><stop offset="1" stop-color="#fbe9d0"/></linearGradient></defs>
@@ -458,6 +539,7 @@ const SCENES = {
     </svg>`
   }),
   kavya: p => ({
+    label: 'A karaoke microphone',
     caption: 'Kavya takes the stage. Encore, encore!',
     art: `<svg viewBox="0 0 320 220" role="img" aria-label="Kavya singing into a karaoke microphone on a little stage">
       <rect width="320" height="220" fill="#1d2a4a"/>
@@ -491,6 +573,7 @@ const SCENES = {
     </svg>`
   }),
   parima: p => ({
+    label: 'A jaw massager',
     caption: 'Parima Didi lets the stress melt away.',
     art: `<svg viewBox="0 0 320 220" role="img" aria-label="Parima Didi relaxing with a massager against her jaw">
       <rect width="320" height="220" fill="#e9d9e6"/>
@@ -530,6 +613,7 @@ const SCENES = {
     </svg>`
   }),
   bimal: p => ({
+    label: 'A golf rangefinder',
     caption: 'Bimal Massa lines up the pin. Perfect shot incoming!',
     art: `<svg viewBox="0 0 320 220" role="img" aria-label="Bimal Massa sighting the flag on a golf green">
       <defs><linearGradient id="gsky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0ea"/><stop offset="1" stop-color="#e9f5f0"/></linearGradient></defs>
@@ -563,6 +647,7 @@ const SCENES = {
     </svg>`
   }),
   ratna: p => ({
+    label: 'A bird call',
     caption: 'Ratna Massi called, and the birds came singing back.',
     art: `<svg viewBox="0 0 320 220" role="img" aria-label="Ratna Massi calling the birds in a snowy garden">
       <defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0ea"/><stop offset="1" stop-color="#fff0d4"/></linearGradient></defs>
@@ -706,8 +791,9 @@ function renderGifts(){
   const n = state.opened.length;
   $('count').textContent = n === 0 ? 'Tap a present to unwrap it' : `${n} of ${PEOPLE.length} unwrapped`;
   const done = $('done');
-  if (n === PEOPLE.length) { done.innerHTML = 'Every present is open. Merry Christmas from Mahudi and Ginger! <button type="button" id="rewrap">Wrap them again</button>'; done.classList.add('show');
-    $('rewrap').onclick = () => { state.opened = []; save(); renderGifts(); }; }
+  if (n === PEOPLE.length) { done.innerHTML = 'Every present is open. Merry Christmas from Mahudi and Ginger! <button type="button" id="replay">What happened to Santa?</button><button type="button" id="rewrap">Wrap them again</button>';
+    $('replay').onclick = () => finale(); done.classList.add('show');
+    $('rewrap').onclick = () => { state.opened = []; finaleSeen = false; save(); renderGifts(); }; }
   else done.classList.remove('show');
 }
 $('gifts').addEventListener('click', e => { const b = e.target.closest('.gift'); if (b) unwrap(b.dataset.id); });
@@ -726,7 +812,7 @@ function unwrap(id){
   lastFocus = document.activeElement;
   const already = state.opened.includes(id);
   const sc = SCENES[id]?.(p);
-  const body = sc ? `<div class="art">${sc.art}</div><p class="cap">${esc(sc.caption)}</p>`
+  const body = sc ? `<p class="what">Your gift: ${esc(sc.label)}</p><div class="art">${sc.art}</div><p class="cap">${esc(sc.caption)}</p>`
     : `<div class="face">${avatar(p)}</div><ul><li>A surprise from Santa Mahudi<small>Still on its way from the North Pole</small></li></ul>`;
   $('panel').innerHTML = `
     <div class="big" id="big"><div class="gift ${esc(p.paper)}" style="--r:${esc(p.ribbon)}">${giftHTML(p)}</div></div>
@@ -745,9 +831,22 @@ function unwrap(id){
   $('nextG').onclick = () => { const next = PEOPLE.find(x => !state.opened.includes(x.id)); if (next) unwrap(next.id); else close(); };
   $('nextG').textContent = PEOPLE.some(x => !state.opened.includes(x.id) && x.id !== id) ? 'Next present' : 'All done';
 }
-function close(){ $('reveal').classList.remove('on'); lastFocus?.focus?.(); }
+let finaleSeen = false;
+const flyerSVG = document.querySelector('#flyer svg');
+$('fsleigh').appendChild(flyerSVG.cloneNode(true));
+$('ftumble').appendChild(flyerSVG.cloneNode(true));
+for (let i = 0; i < 70; i++) svgAdd($('fstars'),'circle',{cx:rnd(0,1600),cy:rnd(0,560),r:rnd(.6,2),opacity:rnd(.3,1)});
+function finale(){
+  finaleSeen = true;
+  const f = $('finale'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  setTimeout(() => chime([392,330,262,196]), reduce ? 0 : 4200);
+  setTimeout(() => $('finaleClose').focus(), reduce ? 0 : 5300);
+}
+$('finaleClose').onclick = () => $('finale').classList.remove('on');
+function close(){ $('reveal').classList.remove('on'); lastFocus?.focus?.();
+  if (!finaleSeen && state.opened.length === PEOPLE.length) setTimeout(finale, 500); }
 $('reveal').addEventListener('click', e => { if (e.target.id === 'reveal') close(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('finale').classList.contains('on')) $('finale').classList.remove('on'); else close(); });
 
 renderGifts();
 
